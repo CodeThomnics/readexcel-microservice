@@ -27,30 +27,37 @@ jobs:
           target
         key: ${{ runner.os }}-benchmark-${{ hashFiles('**/Cargo.lock') }}
     
-    - name: Install cargo-criterion
-      run: cargo install cargo-criterion
-    
-    - name: Run benchmarks
+    - name: Detect benchmark suite
+      id: detect_bench
       run: |
         if [ -d "benches" ]; then
-          cargo criterion --message-format=json > benchmark-results.json
+          echo "has_benches=true" >> "$GITHUB_OUTPUT"
         else
-          echo "No benchmark directory found, creating placeholder results"
-          echo '{"reason":"benchmark-complete","id":"placeholder","report_directory":"target/criterion/placeholder","iteration_count":[1],"measured_values":[1000000],"unit":"ns","throughput":[],"typical":{"estimate":1000000,"lower_bound":900000,"upper_bound":1100000},"mean":{"estimate":1000000,"lower_bound":900000,"upper_bound":1100000},"median":{"estimate":1000000,"lower_bound":900000,"upper_bound":1100000},"mad":{"estimate":50000,"lower_bound":40000,"upper_bound":60000},"std_dev":{"estimate":70000,"lower_bound":60000,"upper_bound":80000}}' > benchmark-results.json
+          echo "has_benches=false" >> "$GITHUB_OUTPUT"
         fi
-    
+
+    - name: Run benchmarks
+      if: steps.detect_bench.outputs.has_benches == 'true'
+      run: |
+        cargo bench -- --nocapture 2>&1 | tee benchmark-output.txt
+
     - name: Store benchmark result
+      if: steps.detect_bench.outputs.has_benches == 'true'
       uses: benchmark-action/github-action-benchmark@v1
       with:
         tool: 'cargo'
-        output-file-path: benchmark-results.json
+        output-file-path: benchmark-output.txt
         github-token: ${{ secrets.GITHUB_TOKEN }}
         auto-push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
         comment-on-alert: true
         alert-threshold: '200%'
         fail-on-alert: false
         benchmark-data-dir-path: 'dev/bench'
-    
+
+    - name: Skip benchmark storage
+      if: steps.detect_bench.outputs.has_benches == 'false'
+      run: echo "No benchmark suite found; skipping benchmark storage."
+
     - name: Performance test with sample files
       run: |
         # Build the service
