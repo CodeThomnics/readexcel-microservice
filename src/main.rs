@@ -549,8 +549,9 @@ fn read_csv_records(csv_path: &str, delimiter: u8) -> Result<Vec<StringRecord>> 
 fn build_scores_dataframe_from_structured_csv(csv_path: &str) -> Result<DataFrame> {
     let delimiter = detect_delimiter(csv_path)?;
     let rows = read_csv_records(csv_path, delimiter)?;
-    let header_row_idx = find_structured_header_row(&rows)
-        .ok_or_else(|| anyhow!("Structured scores CSV must contain Team, Stamnr, and Naam headers"))?;
+    let header_row_idx = find_structured_header_row(&rows).ok_or_else(|| {
+        anyhow!("Structured scores CSV must contain Team, Stamnr, and Naam headers")
+    })?;
     let headers = rows[header_row_idx].clone();
 
     let team_idx = header_index(&headers, "Team")
@@ -1012,8 +1013,8 @@ mod tests {
         );
         let file = write_temp_csv(csv);
 
-        let df =
-            build_scores_dataframe(file.path().to_str().unwrap()).expect("Build structured DF with BOM");
+        let df = build_scores_dataframe(file.path().to_str().unwrap())
+            .expect("Build structured DF with BOM");
 
         assert_eq!(df.height(), 2);
         assert_eq!(
@@ -1033,8 +1034,8 @@ mod tests {
         );
         let file = write_temp_csv(csv);
 
-        let df =
-            build_scores_dataframe(file.path().to_str().unwrap()).expect("Build structured DF with preamble");
+        let df = build_scores_dataframe(file.path().to_str().unwrap())
+            .expect("Build structured DF with preamble");
 
         assert_eq!(df.height(), 2);
         assert_eq!(
@@ -1093,7 +1094,10 @@ mod tests {
 
         let err = csv_to_excel(csv_path.to_str().unwrap(), xlsx_path.to_str().unwrap())
             .expect_err("Expected csv_to_excel to reject empty score CSV");
-        assert!(err.to_string().contains("CSV payload did not contain any valid score rows"));
+        assert!(
+            err.to_string()
+                .contains("CSV payload did not contain any valid score rows")
+        );
     }
 
     #[test]
