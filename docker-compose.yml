@@ -1,0 +1,35 @@
+services:
+  readexcel-microservice:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: readexcel-microservice
+    env_file:
+      - .env.local
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+
+  readexcel-microservice-debug:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: debug
+    container_name: readexcel-microservice-debug
+    env_file:
+      - .env.local
+    ports:
+      - "8081:8080"
+    volumes:
+      - ./:/app
+      - cargo-registry:/usr/local/cargo/registry
+      - cargo-git:/usr/local/cargo/git
+      - cargo-target:/app/target
+    profiles:
+      - debug
+    restart: unless-stopped
+
+volumes:
+  cargo-registry:
+  cargo-git:
+  cargo-target:

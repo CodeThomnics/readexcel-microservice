@@ -1,0 +1,6 @@
+.git
+target
+.gitignore
+*.csv
+*.xlsx
+!Digtale Wedstrijdformulier Template.xlsx
