@@ -10,7 +10,7 @@ clap = { version = "4.6", features = ["derive"] }
 anyhow = "1.0"
 umya-spreadsheet = "2.3"
 axum = { version = "0.8", features = ["multipart"] }
-tokio = { version = "1.50", features = ["macros", "rt-multi-thread", "net"] }
+tokio = { version = "1.51", features = ["macros", "rt-multi-thread", "net"] }
 serde = { version = "1", features = ["derive"] }
 tempfile = "3"
 base64 = "0.22"
