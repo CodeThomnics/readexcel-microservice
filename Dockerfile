@@ -1,4 +1,4 @@
-FROM rust:1.94.1-alpine3.23 AS builder
+FROM rust:1.96.0-alpine3.23 AS builder
 
 WORKDIR /app
 
@@ -10,7 +10,7 @@ COPY src ./src
 
 RUN cargo build --release
 
-FROM rust:1.94.1-alpine3.23 AS debug
+FROM rust:1.96.0-alpine3.23 AS debug
 
 WORKDIR /app
 
