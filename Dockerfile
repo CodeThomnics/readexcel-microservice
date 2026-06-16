@@ -26,7 +26,7 @@ EXPOSE 8080
 
 CMD ["cargo", "watch", "-w", "src", "-w", "Cargo.toml", "-w", "Cargo.lock", "-x", "run -- serve --host 0.0.0.0 --port 8080"]
 
-FROM alpine:3.23
+FROM alpine:3.24
 
 WORKDIR /app
 
